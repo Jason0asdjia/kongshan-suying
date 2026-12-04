@@ -43,10 +43,12 @@ local keyboardLayout = {
   ],
 };
 
-local newKeyLayout(isDark=false, isPortrait=true, extraParams={}) =
+local newKeyLayout(isDark=false, isPad=false, isPortrait=true, extraParams={}) =
   {
+    local keyboardHeightVar = commonButtons.keyboardHeight(isPad),
+
     keyboardHeight: toolbarParams.toolbar.height
-      + if isPortrait then commonButtons.keyboardHeight.portrait else commonButtons.keyboardHeight.landscape,
+      + if isPortrait then keyboardHeightVar.portrait else keyboardHeightVar.landscape,
     keyboardStyle: utils.newBackgroundStyle(style=basicStyle.keyboardBackgroundStyleName),
   }
   + keyboardLayout
@@ -67,7 +69,7 @@ local newKeyLayout(isDark=false, isPortrait=true, extraParams={}) =
   // System buttons
   + std.foldl(
     function(acc, button) acc +
-      basicStyle.newSystemButton(button.name, isDark, button.params),
+      basicStyle.newSystemButton(button.name, isDark, button.params, style=std.get(button, 'style', {})),
     [
       symbolicButtons.pageUp,
       symbolicButtons.pageDown,
@@ -78,20 +80,24 @@ local newKeyLayout(isDark=false, isPortrait=true, extraParams={}) =
       isDark,
       symbolicButtons.lockButton.params + {
         foregroundStyle: {
-          unlockButtonForegroundStyle: basicStyle.newSystemButtonForegroundStyle(isDark, { systemImageName: 'lock.open' }),
-          lockButtonForegroundStyle: basicStyle.newSystemButtonForegroundStyle(isDark, { systemImageName: 'lock' }),
+          unlockButtonForegroundStyle: basicStyle.newSystemButtonForegroundStyle(isDark, { systemImageName: { ios: 'lock.open', android: 'lock_open'} }),
+          lockButtonForegroundStyle: basicStyle.newSystemButtonForegroundStyle(isDark, { systemImageName: { ios: 'lock', android: 'lock'} }),
         },
-      }))
+      },
+      style=std.get(symbolicButtons.lockButton, 'style', {}),
+    ))
 
   + basicStyle.newColorButton(
     commonButtons.gotoPrimaryKeyboardButton.name,
     isDark,
-    commonButtons.gotoPrimaryKeyboardButton.params
+    commonButtons.gotoPrimaryKeyboardButton.params,
+    style=std.get(commonButtons.gotoPrimaryKeyboardButton, 'style', {}),
   );
 
 {
-  new(isDark, isPortrait):
-    local insets = if isPortrait then commonButtons.backgroundInsets.portrait else commonButtons.backgroundInsets.landscape;
+  new(isDark, isPad, isPortrait):
+    local backgroundInsetsVar = commonButtons.backgroundInsets(isPad);
+    local insets = if isPortrait then backgroundInsetsVar.portrait else backgroundInsetsVar.landscape;
 
     local extraParams = {
       insets: insets,
@@ -108,5 +114,5 @@ local newKeyLayout(isDark=false, isPortrait=true, extraParams={}) =
     + basicStyle.newLongPressSymbolsBackgroundStyle(isDark, extraParams)
     + basicStyle.newLongPressSymbolsSelectedBackgroundStyle(isDark, extraParams)
     + basicStyle.newButtonAnimation()
-    + newKeyLayout(isDark, isPortrait, extraParams),
+    + newKeyLayout(isDark, isPad, isPortrait, extraParams),
 }

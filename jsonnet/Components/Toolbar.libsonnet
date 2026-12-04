@@ -37,7 +37,6 @@ local newCandidateStyle(param={}, isDark=false) =
 
 local toolbarBackgroundStyleName = basicStyle.keyboardBackgroundStyleName;
 local horizontalCandidateBackgroundStyleName = basicStyle.keyboardBackgroundStyleName;
-local verticalCandidateBackgroundStyleName = basicStyle.keyboardBackgroundStyleName;
 
 // MARK: - 横排候选字
 local horizontalCandidatesCollectionViewName = 'horizontalCandidates';
@@ -69,131 +68,13 @@ local newExpandButton(isDark) = {
   [expandButtonName]:
     {
       size: { width: 44 },
-      action: { shortcut: '#candidatesBarStateToggle' },
+      action: { shortcut: '#candidateFilterPanelToggle' },
     }
     + utils.newForegroundStyle(style=expandButtonName + 'ForegroundStyle'),
   [expandButtonName + 'ForegroundStyle']:
     utils.newSystemImageStyle(keyboardParams.horizontalCandidateStyle.expandButton, isDark),
 };
 
-
-// MARK: - 纵排候选字
-local verticalCandidateCollectionViewName = 'verticalCandidates';
-local verticalLastRowStyleName = 'verticalLastRowStyle';
-local verticalCandidatePageUpButtonStyleName = 'verticalPageUpButtonStyle';
-local verticalCandidatePageDownButtonStyleName = 'verticalPageDownButtonStyle';
-local verticalCandidateReturnButtonStyleName = 'verticalReturnButtonStyle';
-local verticalCandidateBackspaceButtonStyleName = 'verticalBackspaceButtonStyle';
-
-local verticalCandidatesLayout = [
-  {
-    HStack: {
-      subviews: [
-        {
-          Cell: verticalCandidateCollectionViewName,
-        },
-      ],
-    },
-  },
-  {
-    HStack: {
-      style: verticalLastRowStyleName,
-      subviews: [
-        {
-          Cell: verticalCandidateReturnButtonStyleName,
-        },
-        {
-          Cell: verticalCandidatePageUpButtonStyleName,
-        },
-        {
-          Cell: verticalCandidatePageDownButtonStyleName,
-        },
-        {
-          Cell: verticalCandidateBackspaceButtonStyleName,
-        },
-      ],
-    },
-  },
-];
-
-local newVerticalCandidateCollectionStyle(isDark) = {
-  [verticalCandidateCollectionViewName]:
-    {
-      type: 'verticalCandidates',
-      insets: keyboardParams.verticalCandidateStyle.candidateCollectionStyle.insets,
-      maxRows: keyboardParams.verticalCandidateStyle.candidateCollectionStyle.maxRows,
-      maxColumns: keyboardParams.verticalCandidateStyle.candidateCollectionStyle.maxColumns,
-      candidateStyle: 'verticalCandidateStyle',
-    } +
-    utils.extractColors(
-      keyboardParams.verticalCandidateStyle.candidateCollectionStyle,
-      [
-        'separatorColor',
-      ],
-      isDark
-    ),
-  verticalCandidateStyle: newCandidateStyle(keyboardParams.candidateStyle { insets: { left: 6, right: 6, top: 4, bottom: 4 } }, isDark),
-};
-
-local verticalLastRowStyle = {
-  [verticalLastRowStyleName]:
-    {
-      size: { height: keyboardParams.verticalCandidateStyle.bottomRowHeight },
-    },
-};
-
-local newVerticalCandidatePageUpButtonStyle(isDark) = {
-  [verticalCandidatePageUpButtonStyleName]:
-    utils.newBackgroundStyle(style=basicStyle.systemButtonBackgroundStyleName)
-    + utils.newForegroundStyle(style=verticalCandidatePageUpButtonStyleName + 'ForegroundStyle')
-    + {
-      action: keyboardParams.verticalCandidateStyle.pageUpButton.action,
-    },
-  [verticalCandidatePageUpButtonStyleName + 'ForegroundStyle']:
-    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.pageUpButton, isDark),
-};
-
-local newVerticalCandidatePageDownButtonStyle(isDark) = {
-  [verticalCandidatePageDownButtonStyleName]:
-    utils.newBackgroundStyle(style=basicStyle.systemButtonBackgroundStyleName)
-    + utils.newForegroundStyle(style=verticalCandidatePageDownButtonStyleName + 'ForegroundStyle')
-    + {
-      action: keyboardParams.verticalCandidateStyle.pageDownButton.action,
-    },
-  [verticalCandidatePageDownButtonStyleName + 'ForegroundStyle']:
-    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.pageDownButton, isDark),
-};
-
-
-local newVerticalCandidateReturnButtonStyle(isDark) = {
-  [verticalCandidateReturnButtonStyleName]:
-    utils.newBackgroundStyle(style=basicStyle.systemButtonBackgroundStyleName)
-    + utils.newForegroundStyle(style=verticalCandidateReturnButtonStyleName + 'ForegroundStyle')
-    + {
-      action: keyboardParams.verticalCandidateStyle.returnButton.action,
-    },
-  [verticalCandidateReturnButtonStyleName + 'ForegroundStyle']:
-    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.returnButton, isDark),
-};
-
-local newVerticalCandidateBackspaceButtonStyle(isDark) = {
-  [verticalCandidateBackspaceButtonStyleName]:
-    utils.newBackgroundStyle(style=basicStyle.systemButtonBackgroundStyleName)
-    + utils.newForegroundStyle(style=verticalCandidateBackspaceButtonStyleName + 'ForegroundStyle')
-    + {
-      action: 'backspace',
-    },
-  [verticalCandidateBackspaceButtonStyleName + 'ForegroundStyle']:
-    utils.newSystemImageStyle(
-      {
-        systemImageName: 'delete.left',
-        normalColor: colors.toolbarButtonForegroundColor,
-        highlightColor: colors.toolbarButtonHighlightedForegroundColor,
-        fontSize: keyboardParams.verticalCandidateStyle.pageUpButton.fontSize,
-      },
-      isDark
-    ),
-};
 
 // NOTE: 工具栏按钮列表，顺序与 settings.toolbarButtons 中的描述对应
 local toolbarButtonNames = local buttons = keyboardParams.toolbarButton;
@@ -210,10 +91,10 @@ local toolbarButtonNames = local buttons = keyboardParams.toolbarButton;
   buttons.toolbarPerformanceButton.name, // 查看性能
   buttons.toolbarLeftHandButton.name, // 左手模式
   buttons.toolbarRightHandButton.name, // 右手模式
+  buttons.toolbarCommandButton.name, // 命令模式
   buttons.toolbarRimeSyncButton.name, // Rime同步
   buttons.toolbarRimeDeployButton.name, // Rime部署
   buttons.toolbarRimeInputSchemaButton.name, // Rime方案管理
-  buttons.toolbarRimeQuickButton.name, // 快符
   buttons.toolbarRimeSwitcherButton.name, // RimeSwitcher
   buttons.toolbarSkinPreference.name, // 皮肤微调
   buttons.toolbarKeyboardDefinition.name, // 键盘按键定义
@@ -230,12 +111,12 @@ local toolbarButtonNames = local buttons = keyboardParams.toolbarButton;
 local needSlideToolbar(slideButtons, slideButtonsMaxCount) =
   std.length(slideButtons) > slideButtonsMaxCount;
 
-local toolbarKeyboardLayout(slideButtons, slideButtonsMaxCount) = [
+local toolbarKeyboardLayout(slideButtons, slideButtonsMaxCount, needSplit) = [
   {
     HStack: {
       subviews: [
         { Cell: keyboardParams.toolbarButton.toolbarMenuButton.name, },
-      ] + (
+      ] + (if needSplit then [{ Cell: keyboardParams.toolbarButton.toolbarSplitButton.name }] else []) + (
         if needSlideToolbar(slideButtons, slideButtonsMaxCount) then
           [{ Cell: basicStyle.toolbarSlideButtonsName, }]
         else
@@ -249,9 +130,9 @@ local toolbarKeyboardLayout(slideButtons, slideButtonsMaxCount) = [
 ];
 
 
-local newSlideAreaButtons(slideButtons, slideButtonsMaxCount, isDark, keyboardName) =
+local newSlideAreaButtons(slideButtons, slideButtonsMaxCount, isDark, keyboardName, needSplit) =
   if needSlideToolbar(slideButtons, slideButtonsMaxCount) then
-    basicStyle.newToolbarSlideButtons(slideButtons, slideButtonsMaxCount, isDark)
+    basicStyle.newToolbarSlideButtons(slideButtons, slideButtonsMaxCount, isDark, fixedCount=if needSplit then 3 else 2)
   else
     std.foldl(
       function(acc, button) acc +
@@ -276,7 +157,8 @@ local newButtons(isDark=false) =
     keyboardParams.toolbarButton.toolbarDismissButton.params,
   );
 
-local newToolbar(isDark=false, isPortrait=false, keyboardName, params={}) =
+local newToolbar(isDark=false, isPad=false, isPortrait=false, keyboardName, params={}, needSplit=false) =
+  local splitButton = keyboardParams.toolbarButton.toolbarSplitButton;
   local slideButtons =
   [
     local btn = keyboardParams.toolbarButton[toolbarButtonNames[buttonCode - 1]];
@@ -291,36 +173,20 @@ local newToolbar(isDark=false, isPortrait=false, keyboardName, params={}) =
              insets: keyboardParams.toolbar.insets,
            }
            + utils.newBackgroundStyle(style=toolbarBackgroundStyleName),
-    toolbarLayout: toolbarKeyboardLayout(slideButtons, slideButtonsMaxCount),
+    toolbarLayout: toolbarKeyboardLayout(slideButtons, slideButtonsMaxCount, needSplit),
     horizontalCandidatesStyle:
       utils.extractProperties(keyboardParams.horizontalCandidateStyle + params, ['insets'])
       {
         backgroundStyle: horizontalCandidateBackgroundStyleName,
       },
     horizontalCandidatesLayout: horizontalCandidatesLayout,
-    verticalCandidatesStyle:
-      utils.extractProperties(keyboardParams.verticalCandidateStyle + params, ['insets'])
-      {
-        backgroundStyle: verticalCandidateBackgroundStyleName,
-      },
-    verticalCandidatesLayout: verticalCandidatesLayout,
-    candidateContextMenu: [
-      {
-        name: '简繁',
-        action: { sendKeys: 'Control+Shift+dollar' },
-      },
-    ],
+    candidateContextMenu: settings.candidateContextMenu,
   }
+  + (if needSplit then basicStyle.newToolbarButton(splitButton.name, isDark, splitButton.params) else {})
   + newButtons(isDark)
-  + newSlideAreaButtons(slideButtons, slideButtonsMaxCount, isDark, keyboardName)
+  + newSlideAreaButtons(slideButtons, slideButtonsMaxCount, isDark, keyboardName, needSplit)
   + newHorizontalCandidatesCollectionView(isDark)
-  + newExpandButton(isDark)
-  + newVerticalCandidateCollectionStyle(isDark)
-  + verticalLastRowStyle
-  + newVerticalCandidatePageUpButtonStyle(isDark)
-  + newVerticalCandidatePageDownButtonStyle(isDark)
-  + newVerticalCandidateReturnButtonStyle(isDark)
-  + newVerticalCandidateBackspaceButtonStyle(isDark);
+  + newExpandButton(isDark);
 
 // 导出
 {

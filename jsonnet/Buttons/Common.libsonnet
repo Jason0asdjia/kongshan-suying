@@ -16,7 +16,7 @@ local settings = import '../Settings.libsonnet';
   local root = self,
 
   // 键盘高度（不含工具栏）
-  keyboardHeight: if !settings.iPad then
+  keyboardHeight(isPad=false): if !isPad then
     {
       portrait: 216,  // 54 * 4
       landscape: 160,  // 40 * 4
@@ -28,7 +28,7 @@ local settings = import '../Settings.libsonnet';
     },
 
   // 按键背景内边距
-  backgroundInsets: if !settings.iPad then
+  backgroundInsets(isPad=false): if !isPad then
     {
       portrait: { top: 5, left: 3, bottom: 5, right: 3 },
       landscape: { top: 3, left: 3, bottom: 3, right: 3 },
@@ -44,7 +44,7 @@ local settings = import '../Settings.libsonnet';
     name: 'spaceButton',
     params: {
       action: 'space',
-      systemImageName: 'space',
+      systemImageName: { ios: 'space', android: 'space_bar'},
       center: {x: 0.5, y: 0.5},
       notification:
         (if settings.spaceButtonSchemaNameCenter != null then
@@ -67,7 +67,7 @@ local settings = import '../Settings.libsonnet';
     name: 'tabButton',
     params: {
       action: 'tab',
-      systemImageName: 'arrow.right.to.line',
+      systemImageName: { ios: 'arrow.right.to.line', android: 'keyboard_tab'},
     },
   },
 
@@ -78,11 +78,8 @@ local settings = import '../Settings.libsonnet';
       repeatAction: self.action,
       systemImageName: 'delete.left',
       highlightSystemImageName: 'delete.left.fill',
-	  whenPreeditChanged: {
-		swipeUp: {
-          action: { sendKeys: 'Control+Backspace' } // 删除一个音节
-		},
-	  },
+      swipeUp: { action: { shortcut: '#deleteText'} },
+      swipeDown: { action: { shortcut: '#undo' } },
     },
   },
 
@@ -103,7 +100,7 @@ local settings = import '../Settings.libsonnet';
       longPress: [
         {
           action: { shortcut: '#换行' },
-          systemImageName: 'return',
+          systemImageName: { ios: 'return', android: 'keyboard_return'},
           text: '换行',
         },
       ],
@@ -118,25 +115,8 @@ local settings = import '../Settings.libsonnet';
         {
           // NOTE: 此通知仅用来更新 enterButton 的前景文字 $returnKeyType
           //       匹配不上 returnKeyType:[] 中指定的值，就会使用默认的文字 $returnKeyType
-          returnKeyType: [],
-        },
-      ],
-    },
-  },
-
-  functionButton: {
-    name: 'functionButton',
-    params: {
-      action: { shortcut: '#selectText' },
-      systemImageName: 'selection.pin.in.out',
-
-      whenKeyboardAction: [
-        {
-          notificationKeyboardAction: {
-            shortcut: '#selectText'
-          },
-          action: { shortcut: '#cut' },
-          systemImageName: 'scissors',
+          returnKeyType: [1,2,3,4,5,6,7,8,9,10,11],
+          text: '$returnKeyType',
         },
       ],
     },
@@ -146,7 +126,7 @@ local settings = import '../Settings.libsonnet';
     name: 'goBackButton',
     params: {
       action: 'returnLastKeyboard',
-      systemImageName: 'arrow.uturn.backward',
+      systemImageName: { ios: 'arrow.uturn.backward', android: 'undo'},
     },
   },
 
@@ -154,7 +134,7 @@ local settings = import '../Settings.libsonnet';
     name: 'gotoPrimaryKeyboardButton',
     params: {
       action: 'returnPrimaryKeyboard',
-      systemImageName: 'arrow.backward',
+      systemImageName: { ios: 'arrow.backward', android: 'arrow_back'},
       text: '返回',
     },
   },
@@ -163,7 +143,7 @@ local settings = import '../Settings.libsonnet';
     name: 'iOSNextKeyboardButton',
     params: {
       action: 'nextKeyboard',
-      systemImageName: 'globe',
+      systemImageName: { ios: 'globe', android: 'language'},
     },
   },
 
@@ -175,30 +155,17 @@ local settings = import '../Settings.libsonnet';
       swipeUp: { action: { keyboardType: 'symbolic' } },
       swipeDown: { action: { keyboardType: 'emojis' } },
 
-	  OnAlphabetic: {
-		// 对于英文键盘，如果数字键盘是 row 形式，那么切到 numericRowEn 键盘
-		// numericRowEn 键盘经过特殊处理，上面的符号都是用 symbol 直接上屏的
-		[if settings.numericLayout == 'row' then 'action']: { keyboardType: 'numericRowEn' },
+      OnAlphabetic: {
+        // 对于英文键盘，如果数字键盘是 row 形式，那么切到 numericRowEn 键盘
+        // numericRowEn 键盘经过特殊处理，上面的符号都是用 symbol 直接上屏的
+        [if settings.numericLayout == 'row' then 'action']: { keyboardType: 'numericRowEn' },
 
-		// 同样地，对于英文键盘，如果字符键盘是 row 形式，那么切到 symbolicRowEn 键盘
-		swipeUp: {
-		  [if settings.symbolicLayout == 'row' then 'action']: { keyboardType: 'symbolicRowEn' },
-		}
-	  }
-    }
-    + ( // 对于 iPad 设备，长按数字键可以切换到 iOS 系统键盘列表中的下一个键盘
-      if settings.iPad then {
-        longPress: [
-          {
-            systemImageName: 'globe',
-            action: 'nextKeyboard',
-            selected: true,
-          },
-        ],
+        // 同样地，对于英文键盘，如果字符键盘是 row 形式，那么切到 symbolicRowEn 键盘
+        swipeUp: {
+          [if settings.symbolicLayout == 'row' then 'action']: { keyboardType: 'symbolicRowEn' },
+        }
       }
-      else {}
-    )
-    ,
+    }
   },
 
   symbolicButton: {
@@ -207,9 +174,9 @@ local settings = import '../Settings.libsonnet';
       action: { keyboardType: 'symbolic' },
       text: if settings.preferIcon then '#+=' else '符号',
 
-	  OnAlphabetic: {
-		[if settings.symbolicLayout == 'row' then 'action']: { keyboardType: 'symbolicRowEn' },
-	  },
+      OnAlphabetic: {
+        [if settings.symbolicLayout == 'row' then 'action']: { keyboardType: 'symbolicRowEn' },
+      },
     },
   },
 
@@ -272,13 +239,8 @@ local settings = import '../Settings.libsonnet';
   clearPreeditButton: {
     name: 'clearPreeditButton',
     params: {
-      action: { shortcut: '#换行' },
-      text: '换行',
-
-      whenPreeditChanged: {
-        action: { shortcut: '#重输' },
-        text: '重输',
-      },
+      action: { shortcut: '#重输' },
+      text: '重输',
     },
   },
 

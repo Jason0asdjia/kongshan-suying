@@ -190,7 +190,7 @@ local settings = import '../Settings.libsonnet';
     },
   },
   sectionSymButton: {
-	  name: 'sectionSymButton',
+    name: 'sectionSymButton',
     params: {
       action: { symbol: '§' },
     },
@@ -211,7 +211,7 @@ local settings = import '../Settings.libsonnet';
     name: 'symbolicSpaceButton',
     params: {
       action: 'space',
-      systemImageName: 'space',
+      systemImageName: { ios: 'space', android: 'space_bar'},
     },
   },
   ellipsisButton: {

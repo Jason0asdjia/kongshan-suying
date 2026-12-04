@@ -167,7 +167,7 @@ local commonButtons = import './Common.libsonnet';
     self.xButton, self.wButton, self.aButton, self.sButton,
   ],
 
-  commaButton: {
+  commaButton: commonButtons.commaButton {
     name: 'commaButton',
     params: std.mergePatch(commonButtons.commaButton.params, {
       whenPreeditChanged: {
@@ -177,25 +177,25 @@ local commonButtons = import './Common.libsonnet';
     }),
   },
 
-  alphabeticButton: {
+  alphabeticButton: commonButtons.alphabeticButton {
     name: 'alphabeticButton',
     params: std.mergePatch(commonButtons.alphabeticButton.params, {
       longPress: [
         {
           action: { keyboardType: 'symbolic', },
-          systemImageName: 'number',
+          systemImageName: { ios: 'number', android: 'numbers'},
           text: '符号',
         },
         {
           action: { keyboardType: 'numeric', },
-          systemImageName: 'textformat.123',
+          systemImageName: { ios: 'textformat.123', android: '123'},
           text: '数字',
           selected: true,  # 初始选中项
         },
         {
           action: { keyboardType: 'emojis', },
-          // systemImageName: 'face.smiling.inverse', // 这个表情经常会异常反色
-          systemImageName: 'face.dashed',
+          // systemImageName: 'face.smiling.inverse', // ios 这个表情经常会异常反色
+          systemImageName: { ios: 'face.dashed', android: 'sentiment_excited'},
           text: '表情',
         },
       ],

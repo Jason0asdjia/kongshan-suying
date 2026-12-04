@@ -10,7 +10,8 @@
   # 26b: 左移26键布局(zxcvbnm行左移半格)
   # 9  : 拼音9键布局
   # 14 : 14键布局（双键布局）
-  # 17 : 17键布局
+  # 17 : 林氏乱序17键布局，HP Sh Zh 起
+  # koukou : 口口双拼（格道乱序17键）布局，Zh Sh Ch 起
   # 18 : 18键布局
   # bopomofo : 注音佈局
   # sigma : 西戈拼音布局
@@ -31,6 +32,10 @@
   symbolicLayout: 'default',
 
 
+  # 是否显示小地球按钮，用于切换输入法
+  showGlobeButton: false,
+
+
   # 输入时空格键上的内容，支持固定内容和变量
   # 注意：bopomofo 佈局下此項不生效，因為空格鍵打字中用於選聲調（一聲）
   # 变量可选如下：
@@ -38,11 +43,6 @@
   # $rimeCandidate：Rime 首个候选字
   # $rimeCandidateComment: Rime 首个候选字的 comment 信息
   spaceButtonComposingText: '选定',
-
-
-  # 是否为 iPad 设备，目前仅用于调整高度
-  # true 是 iPad，false 是 iPhone
-  iPad: false,
 
 
   # 空格键方案名称显示位置
@@ -75,9 +75,10 @@
   # 4-皮肤  5-文件管理器  6-方案切换
   # 7-数字键盘  8-符号键盘  9-表情键盘
   # 10-查看性能  11-左手模式  12-右手模式
+  # 13-命令模式
   # 【Rime 相关】
-  # 13-Rime同步  14-Rime部署  15-方案管理
-  # 16-快符  17-RimeSwitcher
+  # 14-Rime同步  15-Rime部署  16-方案管理
+  # 17-RimeSwitcher
   # 【皮肤相关】
   # 18-皮肤微调  19-按键功能定义
   # 【文本编辑相关】
@@ -113,27 +114,42 @@
 
   # shiftButton 的功能定义
   shiftButtonParams: {
-    systemImageName: 'shift',
     action: 'shift',
+    systemImageName: 'shift',
+
+    # action: { character: '`' },
+    # systemImageName: { ios: 'text.magnifyingglass', android: 'saved_search' },
+    # text: '反查',
 
     uppercased: { systemImageName: 'shift.fill', },
-    capsLocked: { systemImageName: 'capslock.fill', },
+    capsLocked: { systemImageName: { ios: 'capslock.fill', android: 'shift_lock'}, },
 
     whenPreeditChanged: {
       action: { character: "'" },
-      systemImageName: 'square.and.line.vertical.and.square',
+      systemImageName: { ios: 'square.and.line.vertical.and.square', android: 'split_scene'},
       text: '分词',
 
       # action: 'tab',
-      # systemImageName: 'arrow.right.to.line',
+      # systemImageName: { ios: 'arrow.right.to.line', android: 'keyboard_tab'},
       # text: 'Tab',
+    },
+
+    OnAlphabetic: {
+      systemImageName: 'shift',
+      action: 'shift',
+      text: null,
+
+      whenPreeditChanged: null
     },
   },
 
 
-  # Rime 方案中的快符
-  quickAction:
-    { character: ';' },
-    # { character: '/' },
+  # 候选字上下文菜单配置
+  candidateContextMenu: [
+    {
+      name: '简繁',
+      action: { sendKeys: 'Control+Shift+dollar' },
+    },
+  ]
 
 }

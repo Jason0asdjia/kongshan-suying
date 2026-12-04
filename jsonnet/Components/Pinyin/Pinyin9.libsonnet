@@ -8,6 +8,12 @@ local toolbar = import '../Toolbar.libsonnet';
 local utils = import '../../Utils/Utils.libsonnet';
 
 
+local cursorOrGlobeButton =
+  if settings.showGlobeButton then
+    commonButtons.iOSNextKeyboardButton
+  else
+    pinyin9Buttons.cursorRightButton;
+
 // 窄 VStack 宽度样式
 local narrowVStackStyle = {
   local this = self,
@@ -79,7 +85,7 @@ local t9KeyboardLayout = {
           {
             HStack: {
               subviews: [
-                { Cell: pinyin9Buttons.cursorRightButton.name, },
+                { Cell: cursorOrGlobeButton.name, },
                 { Cell: pinyin9Buttons.spaceButton.name, },
                 { Cell: commonButtons.alphabeticButton.name, },
               ],
@@ -149,9 +155,10 @@ local totalKeyboardLayout(isPortrait=false) =
   };
 
 
-local newKeyLayout(isDark=false, isPortrait=false, extraParams={}) =
+local newKeyLayout(isDark=false, isPad=false, isPortrait=false, extraParams={}) =
+  local keyboardHeightVar = commonButtons.keyboardHeight(isPad);
   {
-    keyboardHeight: if isPortrait then commonButtons.keyboardHeight.portrait else commonButtons.keyboardHeight.landscape,
+    keyboardHeight: if isPortrait then keyboardHeightVar.portrait else keyboardHeightVar.landscape,
     keyboardStyle: utils.newBackgroundStyle(style=basicStyle.keyboardBackgroundStyleName),
   }
 
@@ -181,6 +188,7 @@ local newKeyLayout(isDark=false, isPortrait=false, extraParams={}) =
           else {}
         ),
         needHint=false,
+        style=std.get(button, 'style', {}),
       ),
     pinyin9Buttons.t9Buttons,
     {})
@@ -190,16 +198,18 @@ local newKeyLayout(isDark=false, isPortrait=false, extraParams={}) =
     isDark,
     {
       size: { height: '1/4' },
-    } + commonButtons.numericButton.params
+    } + commonButtons.numericButton.params,
+    style=std.get(commonButtons.numericButton, 'style', {}),
   )
 
   + basicStyle.newSystemButton(
-    pinyin9Buttons.cursorRightButton.name,
+    cursorOrGlobeButton.name,
     isDark,
-    pinyin9Buttons.cursorRightButton.params +
+    cursorOrGlobeButton.params +
     {
       size: { width: { percentage: 0.2 } },
     },
+    style=std.get(cursorOrGlobeButton, 'style', {}),
   )
 
   + basicStyle.newAlphabeticButton(
@@ -207,6 +217,7 @@ local newKeyLayout(isDark=false, isPortrait=false, extraParams={}) =
     isDark,
     basicStyle.newSpaceButtonForegroundStyle(pinyin9Buttons.spaceButton.params, '$rimeSchemaName', isDark),
     needHint=false,
+    style=std.get(pinyin9Buttons.spaceButton, 'style', {}),
   )
 
   + basicStyle.newSystemButton(
@@ -214,19 +225,22 @@ local newKeyLayout(isDark=false, isPortrait=false, extraParams={}) =
     isDark, commonButtons.alphabeticButton.params +
     {
       size: { width: { percentage: 0.2 } },
-    }
+    },
+    style=std.get(commonButtons.alphabeticButton, 'style', {}),
   )
 
   + basicStyle.newSystemButton(
     commonButtons.backspaceButton.name,
     isDark,
     commonButtons.backspaceButton.params,
+    style=std.get(commonButtons.backspaceButton, 'style', {}),
   )
 
   + basicStyle.newSystemButton(
     commonButtons.clearPreeditButton.name,
     isDark,
     commonButtons.clearPreeditButton.params,
+    style=std.get(commonButtons.clearPreeditButton, 'style', {}),
   )
 
   + basicStyle.newColorButton(
@@ -234,10 +248,11 @@ local newKeyLayout(isDark=false, isPortrait=false, extraParams={}) =
     isDark,
     {
       size: { height: '2/4' },
-    } + commonButtons.enterButton.params
+    } + commonButtons.enterButton.params,
+    style=std.get(commonButtons.enterButton, 'style', {}),
   );
 
-local backgroundInsets = if !settings.iPad then
+local backgroundInsets(isPad=false) = if !isPad then
 {
   portrait: { top: 3, left: 4, bottom: 3, right: 4 },
   landscape: { top: 3, left: 3, bottom: 3, right: 3 },
@@ -249,15 +264,16 @@ else
 };
 
 {
-  new(isDark, isPortrait):
-    local insets = if isPortrait then backgroundInsets.portrait else backgroundInsets.landscape;
+  new(isDark, isPad, isPortrait):
+    local backgroundInsetsVar = backgroundInsets(isPad);
+    local insets = if isPortrait then backgroundInsetsVar.portrait else backgroundInsetsVar.landscape;
 
     local extraParams = {
       insets: insets,
     };
 
     preedit.new(isDark)
-    + toolbar.new(isDark, isPortrait, 'pinyin')
+    + toolbar.new(isDark, isPad, isPortrait, 'pinyin')
     + (
       if !isPortrait then halfVStackStyle.style else {}
     )
@@ -270,7 +286,7 @@ else
     + basicStyle.newLongPressSymbolsBackgroundStyle(isDark, extraParams)
     + basicStyle.newLongPressSymbolsSelectedBackgroundStyle(isDark, extraParams)
     + basicStyle.newButtonAnimation()
-    + newKeyLayout(isDark, isPortrait, extraParams)
+    + newKeyLayout(isDark, isPad, isPortrait, extraParams)
     // Notifications
     + basicStyle.rimeSchemaChangedNotification
 }
