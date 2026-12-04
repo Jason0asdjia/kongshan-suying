@@ -199,11 +199,8 @@ local settings = import '../Settings.libsonnet';
         { action: { character: 'G' } },
       ],
       gridLongPress: [
-        { action: { sendKeys: 'date' }, systemImageName: 'calendar' },
-        { action: { sendKeys: 'lunar' }, systemImageName: 'moon.stars' },
-        { action: { sendKeys: 'uU' }, systemImageName: 'character.magnify' },
-        { action: { sendKeys: 'Vhelp' }, systemImageName: 'list.bullet' },
-        { action: { shortcut: '#keyboardPerformance' }, systemImageName: 'gauge.with.dots.needle.67percent' },
+        { action: { shortcut: '#keyboardPerformance' }, systemImageName: 'speedometer', selected: true },
+        { action: { sendKeys: '/tj' }, systemImageName: 'medal.star' },
       ],
     },
   },

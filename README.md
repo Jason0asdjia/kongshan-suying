@@ -71,7 +71,7 @@
 | S | s / S | - | _ | S |
 | D | d / D | = | + | D |
 | F | f / F | [ | ] | F、`{}` |
-| G | g / G | ChatGPT | Gemini | G；长按网格：date、lunar、反查、Vhelp、键盘性能 |
+| G | g / G | ChatGPT | Gemini | 长按网格：键盘性能、生涯统计 |
 | H | h / H | ( ) | 「」 | H |
 | J | j / J | / | \ | J |
 | K | k / K | ; | : | K |
@@ -94,21 +94,12 @@ M ｜ .v7yo@gmail.com ｜ .com ｜ @gmail.com
 
 ### 🧩 G 键长按网格
 
-G 键长按采用环绕式网格布局，使用 SF Symbols 图标显示，网格内容如下：
+G 键长按网格有两个选项：
 
-```text
-                 date      lunar      反查
-
-                 Vhelp      G        键盘性能
-```
-
-| 位置 | 功能 | 实际动作 |
+| 顺序 | 功能 | 实际动作 |
 |---|---|---|
-| 上左 | 日期 | 向 Rime 发送 `date` |
-| 上中 | 农历 | 向 Rime 发送 `lunar` |
-| 上右 | 部件反查 | 向 Rime 发送 `uU` |
-| 左 | 符号帮助 | 向 Rime 发送 `Vhelp` |
-| 右 | 键盘性能 | 执行元书 `#keyboardPerformance` |
+| 第一项（默认选中） | 键盘性能 | 执行元书 `#keyboardPerformance` |
+| 第二项 | 生涯统计 | 向 Rime 发送 `/tj` |
 
 原有 G 键操作保持不变：
 
@@ -165,8 +156,8 @@ jsonnet/Components/BasicStyle.libsonnet
 
 - `character`：交给元书 Rime 引擎处理。
 - `symbol`：绕过 Rime，直接上屏。
-- `sendKeys`：向 Rime 发送一组字符；G 键网格中的 `date`、`lunar`、`uU`、`Vhelp` 均使用此动作。
-- `shortcut`：执行元书快捷指令；G 键网格右侧使用 `#keyboardPerformance`。
+- `sendKeys`：向 Rime 发送一组字符；G 键网格中的生涯统计使用 `/tj`。
+- `shortcut`：执行元书快捷指令；G 键网格中的键盘性能使用 `#keyboardPerformance`。
 - 具体实现文件：`jsonnet/Buttons/Layout26.libsonnet`、`LayoutNumeric.libsonnet`、`Common.libsonnet`。
 - 修改后运行 `main.jsonnet`，再重新加载皮肤。
 

@@ -606,7 +606,7 @@ local newButton(name, type='alphabetic', isDark=false, params={}) =
       local hasGridLongPress = std.objectHas(root.params, 'gridLongPress');
       local gridLongPressParams = if hasGridLongPress then root.params.gridLongPress else [];
       assert !hasGridLongPress || std.type(gridLongPressParams) == 'array' : 'gridLongPress 必须是数组类型';
-      assert !hasGridLongPress || std.length(gridLongPressParams) == 5 : 'gridLongPress 必须包含 5 个单元格';
+      assert !hasGridLongPress || std.length(gridLongPressParams) == 2 || std.length(gridLongPressParams) == 5 : 'gridLongPress 必须包含 2 或 5 个单元格';
       root {
         [root.name]+: {
           hintSymbolsStyle: root.name + 'LongPressSymbolsStyle',
@@ -654,7 +654,9 @@ local newButton(name, type='alphabetic', isDark=false, params={}) =
               spacing: { horizontal: 2, vertical: 2 },
               anchor: { row: 1, col: 1 },
               selected: { row: 0, col: 0 },
-              symbolRows: [
+              symbolRows: if std.length(gridLongPressParams) == 2 then [
+                [root.name + 'LongPressGridSymbol0Style', root.name + 'LongPressGridSymbol1Style'],
+              ] else [
                 [root.name + 'LongPressGridSymbol0Style', root.name + 'LongPressGridSymbol1Style', root.name + 'LongPressGridSymbol2Style'],
                 [root.name + 'LongPressGridSymbol3Style', null, root.name + 'LongPressGridSymbol4Style'],
               ],
@@ -667,11 +669,11 @@ local newButton(name, type='alphabetic', isDark=false, params={}) =
               backgroundStyle: longPressSymbolsBackgroundStyleName,
             }
             + utils.newForegroundStyle(style=root.name + 'LongPressGridSymbol'+i+'ForegroundStyle'),
-          for i in std.range(0, 4)
+          for i in std.range(0, std.length(gridLongPressParams) - 1)
         } + {
           [root.name + 'LongPressGridSymbol'+i+'ForegroundStyle']:
             newLongPressSymbolsForegroundStyle(root.isDark, root.params, gridLongPressParams[i]),
-          for i in std.range(0, 4)
+          for i in std.range(0, std.length(gridLongPressParams) - 1)
         } else {}),
       },
 
