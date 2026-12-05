@@ -233,13 +233,13 @@ local newLongPressSymbolsForegroundStyle(isDark=false, params={}, highPriorityPa
     systemImageParams={
       normalColor: colors.standardCalloutForegroundColor,
       highlightColor: colors.standardCalloutHighlightedForegroundColor,
-      fontSize: fonts.hintImageFontSize,
+      fontSize: 28,
     },
     assetImageParams={},
     textParams={
       normalColor: colors.standardCalloutForegroundColor,
       highlightColor: colors.standardCalloutHighlightedForegroundColor,
-      fontSize: fonts.hintTextFontSize,
+      fontSize: 28,
     });
 
 // 长按高亮背景样式
@@ -623,7 +623,7 @@ local newButton(name, type='alphabetic', isDark=false, params={}) =
                 findIndex(arr, idx + 1);
             findIndex(longPressParams, 0);
            {
-            size: { width: self.height, height: toolbarParams.toolbar.height },
+            size: { width: 48, height: 48 },
             insets: {
               left: 3,
               right: 3,
@@ -650,7 +650,7 @@ local newButton(name, type='alphabetic', isDark=false, params={}) =
         } + (if hasGridLongPress then {
           [root.name + 'LongPressGridStyle']:
             {
-              size: { width: 44, height: 44 },
+              size: { width: 48, height: 48 },
               spacing: { horizontal: 2, vertical: 2 },
               anchor: { row: 1, col: 1 },
               selected: { row: 0, col: 0 },
