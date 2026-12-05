@@ -178,7 +178,7 @@ local newAlphabeticButtonUppercaseForegroundStyle(isDark=false, params={}, highP
 // 字母提示大小
 local hintStyleSize = {
   hintStyle: {
-    size: { width: self.height, height: toolbarParams.toolbar.height },
+    size: { width: 50, height: 60 },
   },
 };
 
@@ -208,7 +208,7 @@ local newAlphabeticButtonHintStyle(isDark=false, params={}, highPriorityParams={
     textParams={
       normalColor: colors.standardCalloutForegroundColor,
       highlightColor: colors.standardCalloutHighlightedForegroundColor,
-      fontSize: fonts.hintTextFontSize,
+      fontSize: 28,
     });
 
 // 长按背景样式
